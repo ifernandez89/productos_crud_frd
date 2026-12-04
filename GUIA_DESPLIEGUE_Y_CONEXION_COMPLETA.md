@@ -7,7 +7,7 @@ Este documento detalla **absolutamente todas las reglas, configuraciones y soluc
 ## 1. 🌐 RESOLUCIÓN DE BACKEND Y POLÍTICA DE CABECERAS (CORS & NGROK)
 
 ### A. Estándar de URL Base (`BASE_URL`)
-Todos los servicios de API (`preguntas.api.ts`, `jarbees.api.ts`, `balance.api.ts`, `products.api.ts`) resuelven el backend mediante:
+Todos los servicios de API (`preguntas.api.ts`, `jarbees.api.ts`, `products.api.ts`) resuelven el backend mediante:
 
 ```typescript
 export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;

@@ -31,11 +31,6 @@ interface ChatInputSimpleProps {
 
 const BUILT_IN_COMMANDS = [
   {
-    titulo: "/balance",
-    autor: "Cuestionario de balance energético (10 preguntas interactivas)",
-    iconType: "command" as const,
-  },
-  {
     titulo: "/audio",
     autor: "Analizar sample de audio (BPM, tono, tempo, limpieza de voz)",
     iconType: "audio" as const,

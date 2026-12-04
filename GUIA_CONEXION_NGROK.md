@@ -106,7 +106,7 @@ Todas las llamadas HTTP (`fetch`) al backend deben incluir en sus cabeceras:
 "<custom-tunnel-header>": "<configured>"
 ```
 
-Todos los servicios del proyecto (`jarbees.api.ts`, `preguntas.api.ts`, `products.api.ts`, `balance.api.ts` y `/api/reader/[documentId]/route.ts`) usan funciones `buildHeaders()` que incluyen automáticamente este encabezado.
+Todos los servicios del proyecto (`jarbees.api.ts`, `preguntas.api.ts`, `products.api.ts` y `/api/reader/[documentId]/route.ts`) usan funciones `buildHeaders()` que incluyen automáticamente este encabezado.
 
 ---
 

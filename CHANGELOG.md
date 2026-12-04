@@ -6,6 +6,9 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Removed
+- Retirado el cuestionario de Balance Energético, su aviso proactivo, el comando y el cliente de API.
+
 ### Added
 - **Optimización de Despliegue CI/CD en GitHub Pages**:
   - Ajustado [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) para prevenir el timeout de 10 minutos en `actions/deploy-pages@v4` aumentando el tiempo de espera a 20 minutos (`1200000 ms`) y configurando reintentos automáticos (`error_count: 10`).

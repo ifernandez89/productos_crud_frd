@@ -3,7 +3,7 @@
 ## Backend Connection Standard (Chatbot & Reader)
 
 ### 1. Base URL Resolution Standard
-- All services (`preguntas.api.ts`, `jarbees.api.ts`, `balance.api.ts`, `products.api.ts`) MUST resolve the backend base URL using:
+- All services (`preguntas.api.ts`, `jarbees.api.ts`, `products.api.ts`) MUST resolve the backend base URL using:
   ```typescript
   export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
   const BASE_URL = BACKEND_URL ?? "http://localhost:4000";
