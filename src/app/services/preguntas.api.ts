@@ -6,6 +6,7 @@ import {
   handleUnauthorizedResponse,
   resolveBackendBaseUrl,
 } from "./auth.api";
+import type { DevMissionChatSummary } from "./dev-missions.api";
 
 export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 const getBaseUrl = () => resolveBackendBaseUrl();
@@ -24,6 +25,7 @@ export type JarBeesResponse = {
   lastMessage?: string;
   mode?: string;
   model?: string;
+  devMission?: DevMissionChatSummary;
 };
 
 export interface Discipline {

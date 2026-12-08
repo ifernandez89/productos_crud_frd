@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { Clock, AlertTriangle, Copy, Check, Volume2, VolumeX } from "lucide-react";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 import { JarBeeAvatar } from "./JarBeeAvatar";
+import { DevMissionReviewCard } from "./DevMissionReviewCard";
+import type { DevMissionChatSummary } from "../../app/services/dev-missions.api";
 
 interface ChatMessageCompactProps {
   role: "user" | "assistant" | "system";
@@ -11,6 +13,8 @@ interface ChatMessageCompactProps {
   responseTime?: number;
   isError?: boolean;
   mode?: string;
+  devMission?: DevMissionChatSummary;
+  onDevMissionUpdated?: (updated: DevMissionChatSummary) => void;
   onSpeak?: (text: string) => void;
   isSpeakingThis?: boolean;
 }
@@ -21,6 +25,8 @@ export function ChatMessageCompact({
   responseTime,
   isError,
   mode,
+  devMission,
+  onDevMissionUpdated,
   onSpeak,
   isSpeakingThis = false,
 }: ChatMessageCompactProps) {
@@ -136,7 +142,15 @@ export function ChatMessageCompact({
               {content}
             </div>
           ) : (
-            <MarkdownRenderer content={content} />
+            <>
+              <MarkdownRenderer content={content} />
+              {devMission && (
+                <DevMissionReviewCard
+                  mission={devMission}
+                  onMissionUpdated={onDevMissionUpdated}
+                />
+              )}
+            </>
           )}
 
           {!isUser && responseTime && (

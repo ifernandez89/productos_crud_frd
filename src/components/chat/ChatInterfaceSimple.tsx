@@ -37,6 +37,7 @@ import {
   type VisionMode,
 } from "../../app/services/jarbees.api";
 import type { AttachedFile } from "./ChatInputSimple";
+import type { DevMissionChatSummary } from "../../app/services/dev-missions.api";
 
 interface Message {
   id: string;
@@ -46,6 +47,7 @@ interface Message {
   responseTime?: number;
   isError?: boolean;
   mode?: string;
+  devMission?: DevMissionChatSummary;
 }
 
 interface SpeechRecognitionEventLike extends Event {
@@ -572,6 +574,7 @@ export default function ChatInterfaceSimple() {
     try {
       let answer: string;
       let responseTime: number;
+      let devMission: DevMissionChatSummary | undefined;
 
       if (currentFile?.type === "image") {
         const visionMode: VisionMode = selectedMode === "ocr" ? "ocr" : "general";
@@ -612,6 +615,7 @@ export default function ChatInterfaceSimple() {
         });
         responseTime = performance.now() - startTime;
         answer = result.answer;
+        devMission = result.devMission;
       }
 
       const assistantId = (Date.now() + 1).toString();
@@ -622,6 +626,7 @@ export default function ChatInterfaceSimple() {
         timestamp: new Date(),
         responseTime,
         mode: selectedMode,
+        devMission,
       });
 
       const tokens = answer.split(/(\s+)/);
@@ -895,6 +900,14 @@ export default function ChatInterfaceSimple() {
             responseTime={msg.responseTime}
             isError={msg.isError}
             mode={msg.mode}
+            devMission={msg.devMission}
+            onDevMissionUpdated={(updated) => {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === msg.id ? { ...m, devMission: updated } : m
+                )
+              );
+            }}
             onSpeak={speakText}
             isSpeakingThis={isSpeaking}
           />
