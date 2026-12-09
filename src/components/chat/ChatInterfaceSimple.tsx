@@ -786,6 +786,9 @@ export default function ChatInterfaceSimple() {
             )}
           </div>
         </div>
+        <div className="mx-auto flex max-w-3xl justify-end">
+          <a href="https://cafecito.app/ifernandez89" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10 focus-visible:outline focus-visible:outline-2"><span aria-hidden="true">&#9749;</span> Cafecito</a>
+        </div>
       </header>
 
       {/* Selector de Especialistas y Disciplinas */}
