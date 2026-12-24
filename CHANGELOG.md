@@ -7,6 +7,7 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 ## [Unreleased]
 
 ### Changed
+- Fondo negro continuo en la bienvenida y las respuestas, con Pulso Austral transparente y sin insignia superpuesta.
 - Pulso Austral de AetherWalls reemplaza la abeja en el chat. El avatar mide 56 px en celulares y 80 px en escritorio. Sigue los eventos de lectura de la respuesta activa y respeta la preferencia de movimiento reducido.
 
 ### Removed

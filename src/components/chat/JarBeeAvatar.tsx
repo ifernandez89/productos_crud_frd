@@ -53,8 +53,7 @@ export function JarBeeAvatar({
       const t = animate ? now * (active ? 0.004 : 0.001) : 0;
       const kick = animate ? Math.max(0, 1 - (now - pulse.current) / 450) ** 2 : 0;
       const energy = (active ? 0.45 + 0.2 * Math.sin(2 * t) : 0) + kick * 0.55;
-      ctx.fillStyle = "#070813";
-      ctx.fillRect(-50, -50, 100, 100);
+      ctx.clearRect(-50, -50, 100, 100);
       ctx.globalCompositeOperation = "lighter";
       for (const echo of [true, false]) {
         ctx.beginPath();
@@ -69,8 +68,8 @@ export function JarBeeAvatar({
         }
         ctx.closePath();
         ctx.strokeStyle = echo ? "#ff995c" : tint;
-        for (const width of [24, 14, 8, 4, 1.5]) {
-          ctx.globalAlpha = (echo ? 0.7 : 1) * Math.min(1, 1.45 / width);
+        for (let width = 24; width >= 1.5; width -= 1.5) {
+          ctx.globalAlpha = (echo ? 0.7 : 1) * (width === 1.5 ? 0.88 : 1.7 / (width * width));
           ctx.lineWidth = width;
           ctx.stroke();
         }
@@ -98,7 +97,7 @@ export function JarBeeAvatar({
       height={pixels}
       role="img"
       aria-label="JarBees · Pulso Austral"
-      className={`rounded-full shrink-0 ${sizes[size]} ${interactive ? "motion-safe:hover:scale-105 transition-transform" : ""}`}
+      className={`block shrink-0 ${sizes[size]} ${interactive ? "motion-safe:hover:scale-105 transition-transform" : ""}`}
     />
   );
 }

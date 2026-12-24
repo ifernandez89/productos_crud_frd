@@ -676,20 +676,18 @@ export default function ChatInterfaceSimple() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-[#0c0c0c] text-white">
+    <div className="flex h-screen flex-col bg-black text-white">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#101010]/85 px-4 py-3 backdrop-blur-2xl">
+      <header className="border-b border-white/[0.08] bg-black px-4 py-3 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1c1c1c] border border-white/[0.10] p-0.5 shadow-sm relative">
-              <JarBeeAvatar
-                size="md"
-                isListening={isListening}
-                isThinking={isTyping}
-                isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
-                interactive={true}
-              />
-            </div>
+            <JarBeeAvatar
+              size="md"
+              isListening={isListening}
+              isThinking={isTyping}
+              isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
+              interactive={true}
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <h1 className="text-base font-semibold text-white">JarBees</h1>
@@ -822,7 +820,7 @@ export default function ChatInterfaceSimple() {
         {messages.length === 0 && !isTyping && (
           <div className="flex h-full items-center justify-center px-4 py-10">
             <div className="max-w-lg text-center flex flex-col items-center">
-              <div className="relative mb-3 flex items-center justify-center">
+              <div className="mb-3">
                 <JarBeeAvatar
                   size="xl"
                   isListening={isListening}
@@ -830,12 +828,6 @@ export default function ChatInterfaceSimple() {
                   isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
                   interactive={true}
                 />
-                <div
-                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#1c1c1c] border border-white/[0.12] text-sm shadow-md"
-                  title={`Especialista activo: ${activeDiscipline.name}`}
-                >
-                  {activeDiscipline.icon}
-                </div>
               </div>
 
               <h2 className="text-xl font-bold text-white flex items-center gap-2">

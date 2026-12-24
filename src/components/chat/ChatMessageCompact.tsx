@@ -64,9 +64,7 @@ export function ChatMessageCompact({
 
   return (
     <div
-      className={`group relative flex gap-3 py-3.5 transition-colors ${
-        isUser ? "" : "bg-[#141414]/80 border-y border-white/[0.04]"
-      }`}
+      className="group relative flex gap-3 bg-black py-3.5"
     >
       <div className="mx-auto flex w-full max-w-3xl gap-3.5 px-4">
         {/* Avatar */}
