@@ -48,15 +48,13 @@ export function ChatMessage({ messageId, role, content, timestamp, isTyping = fa
       }`}
     >
       {/* Avatar */}
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center">
+      <div className="flex flex-shrink-0 items-start justify-center">
         {isUser ? (
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 text-xs font-bold text-white shadow-sm">
             Tú
           </div>
         ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1c1c1c] border border-white/[0.10] shadow-sm">
-            <JarBeeAvatar size="sm" interactive={false} showStatusGlow={false} />
-          </div>
+          <JarBeeAvatar size="sm" isThinking={isTyping} />
         )}
       </div>
 

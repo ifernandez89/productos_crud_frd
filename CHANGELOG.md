@@ -6,6 +6,9 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+- Pulso Austral de AetherWalls reemplaza la abeja en el chat. El avatar mide 56 px en celulares y 80 px en escritorio. Sigue los eventos de lectura de la respuesta activa y respeta la preferencia de movimiento reducido.
+
 ### Removed
 - Retirado el cuestionario de Balance Energético, su aviso proactivo, el comando y el cliente de API.
 

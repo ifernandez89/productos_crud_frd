@@ -16,6 +16,8 @@ interface ChatMessageCompactProps {
   devMission?: DevMissionChatSummary;
   onDevMissionUpdated?: (updated: DevMissionChatSummary) => void;
   onSpeak?: (text: string) => void;
+  beat?: number;
+  isThinking?: boolean;
   isSpeakingThis?: boolean;
 }
 
@@ -28,6 +30,8 @@ export function ChatMessageCompact({
   devMission,
   onDevMissionUpdated,
   onSpeak,
+  beat,
+  isThinking,
   isSpeakingThis = false,
 }: ChatMessageCompactProps) {
   const [copied, setCopied] = useState(false);
@@ -72,17 +76,15 @@ export function ChatMessageCompact({
               Tú
             </div>
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1c1c1c] border border-white/[0.10] shadow-sm">
-              <JarBeeAvatar size="sm" interactive={false} showStatusGlow={false} />
-            </div>
+            <JarBeeAvatar size="sm" isSpeaking={isSpeakingThis} beat={beat} isThinking={isThinking} />
           )}
         </div>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
           {/* Header info */}
-          <div className="mb-1.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-white">
                 {isUser ? "Tú" : "JarBees"}
               </span>
@@ -95,7 +97,7 @@ export function ChatMessageCompact({
 
             {/* Quick actions on hover: Escuchar & Copiar */}
             {!isUser && content && (
-              <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
+              <div className="flex items-center gap-1.5 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
                 {onSpeak && (
                   <button
                     onClick={() => onSpeak(content)}

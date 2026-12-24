@@ -87,7 +87,15 @@ export default function ChatInterfaceSimple() {
   const [isTyping, setIsTyping] = useState(false);
   const [attachedFile, setAttachedFile] = useState<AttachedFile | null>(null);
   const [audioEnabled] = useState(true);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [beat, setBeat] = useState(0);
+  const speechRequest = useRef(0);
+  const isSpeaking = speakingId !== null;
+
+  useEffect(() => () => {
+    speechRequest.current++;
+    window.speechSynthesis?.cancel();
+  }, []);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -234,26 +242,36 @@ export default function ChatInterfaceSimple() {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-  const speakText = (text: string) => {
+  const speakText = (text: string, id: string) => {
     if (!speechSupported || !audioEnabled) return;
+    const request = ++speechRequest.current;
+    setSpeakingId(null);
     window.speechSynthesis.cancel();
     getOrLoadVoice((voice) => {
+      if (request !== speechRequest.current) return;
       const utterance = new SpeechSynthesisUtterance(sanitizeForSpeech(text));
       utterance.lang = "es-ES";
       utterance.rate = 0.92;
       utterance.pitch = 0.75;
       utterance.volume = 1;
       if (voice) utterance.voice = voice;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
+      utterance.onstart = () => {
+        if (request === speechRequest.current) setSpeakingId(id);
+      };
+      utterance.onboundary = () => {
+        if (request === speechRequest.current) setBeat(value => value + 1);
+      };
+      utterance.onend = utterance.onerror = () => {
+        if (request === speechRequest.current) setSpeakingId(null);
+      };
       window.speechSynthesis.speak(utterance);
     });
   };
 
   const stopSpeaking = () => {
+    speechRequest.current++;
     window.speechSynthesis.cancel();
-    setIsSpeaking(false);
+    setSpeakingId(null);
   };
 
   // ─── NIVEL 1: Init sesión + recuperar historial del backend ─────────────────
@@ -492,7 +510,7 @@ export default function ChatInterfaceSimple() {
           );
           if (idx === tokens.length - 1) {
             setIsTyping(false);
-            if (audioEnabled && !isSpeaking) speakText(answer);
+            speakText(answer, assistantId);
           }
         }, 35 * idx);
       });
@@ -639,7 +657,7 @@ export default function ChatInterfaceSimple() {
           );
           if (idx === tokens.length - 1) {
             setIsTyping(false);
-            if (audioEnabled && !isSpeaking) speakText(answer);
+            speakText(answer, assistantId);
           }
         }, 40 * idx);
       });
@@ -668,7 +686,7 @@ export default function ChatInterfaceSimple() {
                 size="md"
                 isListening={isListening}
                 isThinking={isTyping}
-                isSpeaking={isSpeaking}
+                isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
                 interactive={true}
               />
             </div>
@@ -809,7 +827,7 @@ export default function ChatInterfaceSimple() {
                   size="xl"
                   isListening={isListening}
                   isThinking={isTyping}
-                  isSpeaking={isSpeaking}
+                  isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
                   interactive={true}
                 />
                 <div
@@ -911,14 +929,17 @@ export default function ChatInterfaceSimple() {
                 )
               );
             }}
-            onSpeak={speakText}
-            isSpeakingThis={isSpeaking}
+            onSpeak={speakingId === msg.id ? stopSpeaking : text => speakText(text, msg.id)}
+            isSpeakingThis={speakingId === msg.id}
+            beat={speakingId === msg.id ? beat : 0}
+            isThinking={isTyping && index === messages.length - 1}
           />
         ))}
 
-        {isTyping && (
+        {isTyping && messages[messages.length - 1]?.role !== "assistant" && (
           <ChatMessageCompact
             role="assistant"
+            isThinking
             content="Escribiendo..."
             mode={selectedMode}
           />
