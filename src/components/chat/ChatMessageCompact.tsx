@@ -66,9 +66,9 @@ export function ChatMessageCompact({
 
   return (
     <div
-      className="group relative flex gap-3 bg-black py-3.5"
+      className="group relative flex w-full max-w-full gap-3 bg-black py-3.5"
     >
-      <div className="mx-auto flex w-full max-w-3xl gap-3.5 px-4">
+      <div className="mx-auto flex w-full max-w-3xl gap-2.5 sm:gap-3.5 px-3 sm:px-4 min-w-0">
         {/* Avatar */}
         <div className="flex-shrink-0">
           {isUser ? (
@@ -145,7 +145,7 @@ export function ChatMessageCompact({
 
           {/* Message Body */}
           {isUser ? (
-            <div className="text-sm leading-relaxed text-[#f3f3f3] whitespace-pre-wrap">
+            <div className="text-sm leading-relaxed text-[#f3f3f3] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
               {content}
             </div>
           ) : (

@@ -125,7 +125,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
       // Standard paragraph line
       return (
-        <p key={`p-${lineIdx}`} className="text-sm leading-relaxed text-[#e5e5e5]">
+        <p key={`p-${lineIdx}`} className="text-sm leading-relaxed text-[#e5e5e5] break-words [overflow-wrap:anywhere]">
           {renderInlineMarkdown(line)}
         </p>
       );
@@ -150,7 +150,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         parts.push(
           <code
             key={`inline-code-${match.index}`}
-            className="rounded bg-[#1f1f1f] px-1.5 py-0.5 font-mono text-xs text-[#e0e0e0] border border-white/[0.08]"
+            className="break-all rounded bg-[#1f1f1f] px-1.5 py-0.5 font-mono text-xs text-[#e0e0e0] border border-white/[0.08]"
           >
             {matchText.slice(1, -1)}
           </code>
@@ -181,7 +181,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     return parts.length > 0 ? parts : line;
   };
 
-  return <div className="space-y-2.5 font-normal">{renderBlocks(content)}</div>;
+  return <div className="min-w-0 max-w-full space-y-2.5 font-normal break-words [overflow-wrap:anywhere]">{renderBlocks(content)}</div>;
 }
 
 function CodeBlock({ language, code }: { language: string; code: string }) {

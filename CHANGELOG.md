@@ -105,6 +105,9 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 
 
 ### Fixed
+- **Layout responsivo en móviles sin desborde horizontal**:
+  - Compactada la cabecera de [`ChatInterfaceSimple.tsx`](src/components/chat/ChatInterfaceSimple.tsx) para pantallas chicas (botones icon-only para Lector/Limpiar en `<640px`, ocultado el subtítulo largo en móvil y reubicado `Detener lectura` en la fila secundaria junto a `Cafecito` para que nunca empuje la cabecera fuera del viewport).
+  - Configurado `viewport` (`width: device-width`, `initialScale: 1`, `themeColor`) en [`src/app/layout.tsx`](src/app/layout.tsx), bloqueado `overflow-x: hidden` en raíz/chat (`h-[100dvh]`) y reforzado `break-words` / `min-w-0` en mensajes, Markdown y composer ([`ChatMessageCompact.tsx`](src/components/chat/ChatMessageCompact.tsx), [`MarkdownRenderer.tsx`](src/components/chat/MarkdownRenderer.tsx), [`ChatInputSimple.tsx`](src/components/chat/ChatInputSimple.tsx)).
 - **Alineación de endpoints del chat con el backend OpenAPI**:
   - Conectado **PDF en modo `traductor`** a `POST /api/translator/translate-pdf` (`translatePdf` y `getTranslationJobStatus` en [`jarbees.api.ts`](src/app/services/jarbees.api.ts)), **PDF sin pregunta en modo `ocr`** a `POST /api/jarbees/vision/ocr` (`ocrDocument`) y **modo `planner`** a `POST /api/jarbees/planner` con fallback controlado a `/api/jarbees/query` en [`ChatInterfaceSimple.tsx`](src/components/chat/ChatInterfaceSimple.tsx).
   - Corregido `sendVoiceChat()` (`POST /api/jarbees/voice/chat`) para enviar los headers obligatorios `x-session-id` y `x-user-id`, y unificada la resolución de `BASE_URL` vía `resolveBackendBaseUrl()` en [`jarbees.api.ts`](src/app/services/jarbees.api.ts).

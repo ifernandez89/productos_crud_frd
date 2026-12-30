@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,12 @@ const fontSans = FontSans({
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#000000",
+};
+
 export const metadata: Metadata = {
   title: "JarBees",
   description: "Asistente conversacional con IA",
@@ -21,7 +27,6 @@ export const metadata: Metadata = {
     icon: `${BASE_PATH}/JarBees_logo.png`,
     apple: `${BASE_PATH}/JarBees_logo.png`,
   },
-  themeColor: '#06b6d4',
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -37,10 +42,10 @@ export default function RootLayout({
   const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
   return (
-    <html lang="en">
+    <html lang="es" className="overflow-x-hidden">
       <body
         className={cn(
-          "min-h-screen bg-background font-sans antialiased",
+          "min-h-screen w-full max-w-full overflow-x-hidden bg-background font-sans antialiased",
           fontSans.variable
         )}
       >

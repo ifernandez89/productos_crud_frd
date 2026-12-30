@@ -206,8 +206,8 @@ export function ChatInputSimple({
   const canSend = (value.trim() || attachedFile) && !isTyping && !voiceRecorder.isRecording;
 
   return (
-    <div className="border-t border-white/[0.08] bg-[#101010]/95 backdrop-blur-2xl px-4 py-3 select-none">
-      <div className="mx-auto max-w-3xl">
+    <div className="w-full shrink-0 border-t border-white/[0.08] bg-[#101010]/95 backdrop-blur-2xl px-3 py-2.5 sm:px-4 sm:py-3 select-none">
+      <div className="mx-auto w-full max-w-3xl min-w-0">
 
         {/* Tools menu */}
         {showTools && (
@@ -263,19 +263,19 @@ export function ChatInputSimple({
 
         {/* Quick Suggested Prompt Pill */}
         {suggestedPrompt && !value && !attachedFile && !voiceRecorder.isRecording && (
-          <div className="mb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <span className="text-[10px] uppercase font-semibold text-[#737373] shrink-0">Sugerencia:</span>
+          <div className="mb-2 flex w-full min-w-0 items-center gap-1.5 py-0.5">
+            <span className="hidden sm:inline text-[10px] uppercase font-semibold text-[#737373] shrink-0">Sugerencia:</span>
             <button
               type="button"
               onClick={() => {
                 onChange(suggestedPrompt);
                 setTimeout(() => textareaRef.current?.focus(), 0);
               }}
-              className="group flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#181818] px-3 py-1 text-xs text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#242424] hover:text-white max-w-full truncate shadow-sm"
+              className="group flex min-w-0 flex-1 sm:flex-initial items-center gap-2 rounded-full border border-white/[0.08] bg-[#181818] px-3 py-1 text-xs text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#242424] hover:text-white max-w-full shadow-sm"
               title="Click para usar esta sugerencia"
             >
-              <span className="truncate text-[11px] text-[#cccccc]">&ldquo;{suggestedPrompt}&rdquo;</span>
-              <span className="text-[10px] text-[#429ce3] group-hover:text-white font-medium">usar ↵</span>
+              <span className="min-w-0 flex-1 truncate text-left text-[11px] text-[#cccccc]">&ldquo;{suggestedPrompt}&rdquo;</span>
+              <span className="shrink-0 text-[10px] text-[#429ce3] group-hover:text-white font-medium">usar ↵</span>
             </button>
           </div>
         )}
@@ -388,8 +388,8 @@ export function ChatInputSimple({
             )}
 
             {/* Slim composer toolbar */}
-            <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-0.5 sm:px-2.5">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setShowTools(!showTools)}

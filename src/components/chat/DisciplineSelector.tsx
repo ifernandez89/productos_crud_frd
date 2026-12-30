@@ -163,7 +163,7 @@ export function DisciplineSelector({
         <div
           role="listbox"
           aria-label="Seleccionar modo de JarBees"
-          className={`absolute -left-9 sm:left-0 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#141414]/95 p-1.5 shadow-2xl backdrop-blur-2xl ${
+          className={`absolute -left-10 sm:left-0 z-50 w-[min(19.5rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#141414]/95 p-1.5 shadow-2xl backdrop-blur-2xl ${
             placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
           }`}
         >

@@ -735,11 +735,11 @@ export default function ChatInterfaceSimple() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-black text-white">
+    <div className="flex h-[100dvh] w-full max-w-full flex-col overflow-x-hidden bg-black text-white">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-black px-4 py-3 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="w-full shrink-0 border-b border-white/[0.08] bg-black px-3 py-2.5 sm:px-4 sm:py-3 backdrop-blur-2xl">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 min-w-0">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <JarBeeAvatar
               size="md"
               isListening={isListening}
@@ -747,41 +747,43 @@ export default function ChatInterfaceSimple() {
               isSpeaking={isSpeaking} beat={isSpeaking ? beat : 0}
               interactive={true}
             />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-semibold text-white">JarBees</h1>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h1 className="truncate text-sm sm:text-base font-semibold text-white">JarBees</h1>
                 {isListening && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0078d7]/20 border border-[#0078d7]/40 px-1.5 py-0.2 text-[9px] font-mono text-[#429ce3] animate-pulse">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0078d7]/20 border border-[#0078d7]/40 px-1.5 py-0.5 text-[9px] font-mono text-[#429ce3] animate-pulse">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#429ce3] animate-ping" />
-                    Escuchando
+                    <span className="hidden sm:inline">Escuchando</span>
                   </span>
                 )}
                 {isTyping && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 px-1.5 py-0.2 text-[9px] font-mono text-cyan-300">
-                    Procesando...
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 px-1.5 py-0.5 text-[9px] font-mono text-cyan-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-pulse sm:hidden" />
+                    <span className="hidden sm:inline">Procesando...</span>
                   </span>
                 )}
                 {isSpeaking && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-mono text-emerald-300">
-                    Hablando
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.5 text-[9px] font-mono text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse sm:hidden" />
+                    <span className="hidden sm:inline">Hablando</span>
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#9e9e9e]">Asistente modular por disciplinas</p>
+              <p className="hidden sm:block truncate text-xs text-[#9e9e9e]">Asistente modular por disciplinas</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {isAuthenticated ? (
-              <div className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span className="max-w-[90px] truncate font-medium">
+              <div className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 sm:px-2.5 text-xs text-emerald-300">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                <span className="max-w-[64px] sm:max-w-[90px] truncate font-medium">
                   {authOperator || "operador"}
                 </span>
                 <button
                   type="button"
                   onClick={clearAuthSession}
-                  className="ml-1 rounded p-0.5 text-emerald-300/80 transition hover:bg-emerald-500/20 hover:text-white"
+                  className="ml-0.5 rounded p-0.5 text-emerald-300/80 transition hover:bg-emerald-500/20 hover:text-white"
                   title="Cerrar sesión de operador"
                   aria-label="Cerrar sesión de operador"
                 >
@@ -792,21 +794,24 @@ export default function ChatInterfaceSimple() {
               <button
                 type="button"
                 onClick={() => openOperatorLoginModal()}
-                className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/25 hover:text-white shadow-sm"
+                className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/25 hover:text-white shadow-sm"
                 title="Iniciar sesión de operador (JWT)"
               >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Iniciar sesión</span>
+                <Lock className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">Iniciar sesión</span>
+                <span className="sm:hidden">Entrar</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={() => router.push("/reader")}
-              className="flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#1c1c1c] px-3 py-1.5 text-xs font-medium text-[#d4d4d4] transition hover:bg-[#282828] hover:border-[#0078d7] hover:text-white shadow-sm"
+              className="flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#1c1c1c] px-2.5 py-1.5 sm:px-3 text-xs font-medium text-[#d4d4d4] transition hover:bg-[#282828] hover:border-[#0078d7] hover:text-white shadow-sm"
               title="Abrir Lector de Audiolibros"
+              aria-label="Abrir Lector de Audiolibros"
             >
-              <span>🎧</span>
-              <span>Lector</span>
+              <span aria-hidden="true">🎧</span>
+              <span className="hidden sm:inline">Lector</span>
             </button>
 
             {/* Botón sutil para limpiar y actualizar los mensajes del chat general */}
@@ -814,7 +819,7 @@ export default function ChatInterfaceSimple() {
               type="button"
               onClick={handleClearChat}
               disabled={messages.length === 0 && !isTyping && !isClearing}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition shadow-sm ${
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 sm:px-3 text-xs font-medium transition shadow-sm ${
                 justCleared
                   ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
                   : messages.length === 0 && !isTyping
@@ -831,43 +836,54 @@ export default function ChatInterfaceSimple() {
               {justCleared ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Limpio</span>
+                  <span className="hidden sm:inline">Limpio</span>
                 </>
               ) : isClearing ? (
                 <>
                   <RotateCcw className="h-3.5 w-3.5 animate-spin text-[#9e9e9e]" />
-                  <span>Limpiando...</span>
+                  <span className="hidden sm:inline">Limpiando...</span>
                 </>
               ) : (
                 <>
                   <RotateCcw className="h-3.5 w-3.5 text-[#9e9e9e] transition group-hover:text-white" />
-                  <span>Limpiar</span>
+                  <span className="hidden sm:inline">Limpiar</span>
                 </>
               )}
             </button>
+          </div>
+        </div>
 
+        {/* Fila secundaria compacta: Detener lectura (cuando habla) + Cafecito */}
+        <div className="mx-auto mt-1.5 flex w-full max-w-3xl items-center justify-between gap-2">
+          <div>
             {isSpeaking && (
               <button
+                type="button"
                 onClick={stopSpeaking}
-                className="flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 transition hover:bg-red-500/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/10 px-2.5 py-1 text-[11px] font-medium text-red-400 transition hover:bg-red-500/20"
                 title="Detener lectura"
               >
-                <span className="relative flex h-2 w-2">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
                 </span>
-                Detener lectura
+                <span>Detener lectura</span>
               </button>
             )}
           </div>
-        </div>
-        <div className="mx-auto flex max-w-3xl justify-end">
-          <a href="https://cafecito.app/ifernandez89" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10 focus-visible:outline focus-visible:outline-2"><span aria-hidden="true">&#9749;</span> Cafecito</a>
+          <a
+            href="https://cafecito.app/ifernandez89"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10 focus-visible:outline focus-visible:outline-2"
+          >
+            <span aria-hidden="true">&#9749;</span> Cafecito
+          </a>
         </div>
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 w-full overflow-y-auto overflow-x-hidden">
         {messages.length === 0 && !isTyping && (
           <div className="flex h-full items-center justify-center px-4 py-10">
             <div className="max-w-lg text-center flex flex-col items-center">
