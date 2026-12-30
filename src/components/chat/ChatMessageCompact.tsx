@@ -13,6 +13,7 @@ interface ChatMessageCompactProps {
   responseTime?: number;
   isError?: boolean;
   mode?: string;
+  model?: string;
   devMission?: DevMissionChatSummary;
   onDevMissionUpdated?: (updated: DevMissionChatSummary) => void;
   onSpeak?: (text: string) => void;
@@ -27,6 +28,7 @@ export function ChatMessageCompact({
   responseTime,
   isError,
   mode,
+  model,
   devMission,
   onDevMissionUpdated,
   onSpeak,
@@ -89,6 +91,11 @@ export function ChatMessageCompact({
               {!isUser && mode && (
                 <span className="rounded bg-[#0078d7]/15 border border-[#0078d7]/30 px-1.5 py-0.2 text-[10px] font-mono text-[#429ce3] uppercase tracking-wider">
                   {mode}
+                </span>
+              )}
+              {!isUser && model && (
+                <span className="rounded bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.2 text-[10px] font-mono text-[#8e8e8e]">
+                  {model}
                 </span>
               )}
             </div>

@@ -7,6 +7,11 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 ## [Unreleased]
 
 ### Changed
+- **Selector sutil de modos en el composer del chat**:
+  - Reemplazada la barra horizontal superior de disciplinas (`DisciplineSelector`) y los chips duplicados del estado vacío por un selector compacto desplegable (`🧭 Auto ▾`) integrado junto al botón `+` en [`ChatInputSimple.tsx`](src/components/chat/ChatInputSimple.tsx) y [`DisciplineSelector.tsx`](src/components/chat/DisciplineSelector.tsx), agrupado en *Enrutamiento*, *Asistentes* y *Documentos y acciones*, con reset rápido a `Auto` y cierre por clic externo/`Esc`.
+  - Curado el catálogo de disciplinas activas en el chat ([`preguntas.api.ts`](src/app/services/preguntas.api.ts)): filtrados los modos inexistentes o redundantes (`audio`, `video`, `reader`, ya cubierto por el acceso `🎧 Lector` en cabecera) con fallback automático a `auto` para valores guardados en `localStorage`.
+  - Eliminado el adjunto simulado `"Audio / Sample"` de [`ChatInputSimple.tsx`](src/components/chat/ChatInputSimple.tsx) que enviaba solo el nombre del archivo sin subir el audio.
+  - Mostrado el modelo real devuelto por el backend junto al badge de modo en [`ChatMessageCompact.tsx`](src/components/chat/ChatMessageCompact.tsx), y dejado de forzar `provider: "ollama"` en [`preguntas.api.ts`](src/app/services/preguntas.api.ts) para respetar el motor activo del backend (`llamacpp`).
 - Fondo negro continuo en la bienvenida y las respuestas, con Pulso Austral transparente y sin insignia superpuesta.
 - Pulso Austral de AetherWalls reemplaza la abeja en el chat. El avatar mide 56 px en celulares y 80 px en escritorio. Sigue los eventos de lectura de la respuesta activa y respeta la preferencia de movimiento reducido.
 
@@ -100,6 +105,10 @@ The format is based on "Keep a Changelog" and uses Semantic Versioning.
 
 
 ### Fixed
+- **Alineación de endpoints del chat con el backend OpenAPI**:
+  - Conectado **PDF en modo `traductor`** a `POST /api/translator/translate-pdf` (`translatePdf` y `getTranslationJobStatus` en [`jarbees.api.ts`](src/app/services/jarbees.api.ts)), **PDF sin pregunta en modo `ocr`** a `POST /api/jarbees/vision/ocr` (`ocrDocument`) y **modo `planner`** a `POST /api/jarbees/planner` con fallback controlado a `/api/jarbees/query` en [`ChatInterfaceSimple.tsx`](src/components/chat/ChatInterfaceSimple.tsx).
+  - Corregido `sendVoiceChat()` (`POST /api/jarbees/voice/chat`) para enviar los headers obligatorios `x-session-id` y `x-user-id`, y unificada la resolución de `BASE_URL` vía `resolveBackendBaseUrl()` en [`jarbees.api.ts`](src/app/services/jarbees.api.ts).
+  - Condicionado el header de bypass ngrok en [`src/app/api/reader/[documentId]/route.ts`](src/app/api/reader/%5BdocumentId%5D/route.ts) para adjuntarlo únicamente cuando la URL del backend contiene `ngrok`.
 - **Doble Despliegue en GitHub Actions (`deploy.yml`)**: Eliminado el paso redundante `peaceiris/actions-gh-pages` que hacía push a la rama `gh-pages` y activaba innecesariamente un segundo workflow paralelo de GitHub (`pages-build-deployment` del bot). Se consolidó el despliegue directo oficial mediante `actions/upload-pages-artifact` y `actions/deploy-pages`, añadiendo además caché de dependencias (`cache: "npm"`) para acelerar sustancialmente los tiempos de compilación.
 - **Estándar Arquitectónico de Conexión al Backend (`BASE_URL`)**: Restaurada la lógica directa y limpia `export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL; const BASE_URL = BACKEND_URL ?? "http://localhost:4000";` en todos los servicios de API (`preguntas.api.ts`, `jarbees.api.ts`, `balance.api.ts`, `products.api.ts`), unificando el consumo del Chatbot y del Lector.
 - **Corrección de Bloqueo CORS Preflight (`<custom-tunnel-header>`)**: Condicionada la cabecera `<custom-tunnel-header>` únicamente a llamadas que contengan `ngrok` en la URL. Esto evita que solicitudes locales a `http://localhost:4000` fallen durante el preflight OPTIONS de los navegadores.

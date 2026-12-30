@@ -1,5 +1,6 @@
 import {
   buildBackendHeaders,
+  getStoredOperatorId,
   handleUnauthorizedResponse,
   resolveBackendBaseUrl,
 } from "./auth.api";
@@ -31,8 +32,9 @@ export async function analyzeImage(
   if (options?.sessionId) form.append("sessionId", options.sessionId);
 
   const baseUrl = getBaseUrl();
-  const headers = buildHeaders(false, baseUrl);
-  const res = await fetch(`${baseUrl}/api/jarbees/vision/analyze`, {
+  const targetUrl = `${baseUrl}/api/jarbees/vision/analyze`;
+  const headers = buildHeaders(false, targetUrl);
+  const res = await fetch(targetUrl, {
     method: "POST",
     headers,
     body: form,
@@ -45,6 +47,93 @@ export async function analyzeImage(
   }
 
   return (await res.json()) as VisionResponse;
+}
+
+// ─── Vision OCR rápido: extraer texto de imagen o PDF escaneado ──────────────
+export type OcrResponse = {
+  text?: string;
+  answer?: string;
+  extractedText?: string;
+  model?: string;
+  latencyMs?: number;
+};
+
+export async function ocrDocument(file: Blob): Promise<OcrResponse> {
+  const form = new FormData();
+  form.append("file", file);
+
+  const baseUrl = getBaseUrl();
+  const targetUrl = `${baseUrl}/api/jarbees/vision/ocr`;
+  const res = await fetch(targetUrl, {
+    method: "POST",
+    headers: buildHeaders(false, targetUrl),
+    body: form,
+  });
+
+  if (!res.ok) {
+    handleUnauthorizedResponse(res);
+    const text = await res.text();
+    throw new Error(`OCR fallido (${res.status}): ${text}`);
+  }
+
+  return (await res.json()) as OcrResponse;
+}
+
+// ─── Translator: subir PDF extranjero y traducirlo al español ────────────────
+export type TranslatePdfResponse = {
+  success?: boolean;
+  jobId?: string;
+  status?: string;
+  message?: string;
+  title?: string;
+};
+
+export async function translatePdf(
+  file: Blob,
+  options?: { customTitle?: string; category?: string; originalDocId?: number }
+): Promise<TranslatePdfResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  if (options?.customTitle) form.append("customTitle", options.customTitle);
+  if (options?.category) form.append("category", options.category);
+  if (options?.originalDocId !== undefined) {
+    form.append("originalDocId", String(options.originalDocId));
+  }
+
+  const baseUrl = getBaseUrl();
+  const targetUrl = `${baseUrl}/api/translator/translate-pdf`;
+  const res = await fetch(targetUrl, {
+    method: "POST",
+    headers: buildHeaders(false, targetUrl),
+    body: form,
+  });
+
+  if (!res.ok) {
+    handleUnauthorizedResponse(res);
+    const text = await res.text();
+    throw new Error(`Traducción de PDF fallida (${res.status}): ${text}`);
+  }
+
+  return (await res.json()) as TranslatePdfResponse;
+}
+
+export async function getTranslationJobStatus(
+  jobId: string
+): Promise<Record<string, unknown>> {
+  const baseUrl = getBaseUrl();
+  const targetUrl = `${baseUrl}/api/translator/status/${encodeURIComponent(jobId)}`;
+  const res = await fetch(targetUrl, {
+    method: "GET",
+    headers: buildBackendHeaders({ accept: true, targetUrl }),
+  });
+
+  if (!res.ok) {
+    handleUnauthorizedResponse(res);
+    const text = await res.text();
+    throw new Error(`Estado de traducción fallido (${res.status}): ${text}`);
+  }
+
+  return (await res.json()) as Record<string, unknown>;
 }
 
 // ─── Library: ingestar PDF + responder pregunta ───────────────────────────────
@@ -69,8 +158,9 @@ export async function ingestPdf(
   if (options?.sessionId) form.append("sessionId", options.sessionId);
 
   const baseUrl = getBaseUrl();
-  const headers = buildHeaders(false, baseUrl);
-  const res = await fetch(`${baseUrl}/api/jarbees/library/document/pdf`, {
+  const targetUrl = `${baseUrl}/api/jarbees/library/document/pdf`;
+  const headers = buildHeaders(false, targetUrl);
+  const res = await fetch(targetUrl, {
     method: "POST",
     headers,
     body: form,
@@ -178,27 +268,16 @@ export type LibraryIndexItem = {
 };
 
 export async function getLibraryIndex(): Promise<LibraryIndexItem[]> {
-  const customUrl = typeof window !== "undefined" ? window.localStorage.getItem("jarbees_backend_url") : null;
-  const lanHost = typeof window !== "undefined" && window.location.hostname !== "localhost" && !window.location.hostname.includes("ngrok") ? `http://${window.location.hostname}:4000` : null;
+  const baseUrl = getBaseUrl();
+  const endpoints = [
+    `${baseUrl}/api/reader`,
+    `${baseUrl}/api/jarbees/library/index`,
+  ];
 
-  const urlsToTry = Array.from(
-    new Set(
-      [
-        customUrl,
-        getBaseUrl(),
-        lanHost,
-        "http://localhost:4000",
-        "http://127.0.0.1:4000",
-      ]
-        .filter((u): u is string => Boolean(u && u.trim().length > 0))
-        .map((u) => u.trim().replace(/\/+$/, ""))
-    )
-  );
-
-  for (const cleanUrl of urlsToTry) {
+  for (const targetUrl of endpoints) {
     try {
-      const headers = buildBackendHeaders({ accept: true, targetUrl: cleanUrl });
-      const res = await fetch(`${cleanUrl}/api/reader`, {
+      const headers = buildBackendHeaders({ accept: true, targetUrl });
+      const res = await fetch(targetUrl, {
         method: "GET",
         headers,
       });
@@ -216,33 +295,7 @@ export async function getLibraryIndex(): Promise<LibraryIndexItem[]> {
         }
       }
     } catch (err) {
-      console.warn(`[getLibraryIndex] Intentando ${cleanUrl} falló:`, err);
-    }
-  }
-
-  // Intentar endpoint alternativo /api/jarbees/library/index
-  for (const cleanUrl of urlsToTry) {
-    try {
-      const headers = buildBackendHeaders({ accept: true, targetUrl: cleanUrl });
-      const res = await fetch(`${cleanUrl}/api/jarbees/library/index`, {
-        method: "GET",
-        headers,
-      });
-
-      if (res.status === 401) {
-        handleUnauthorizedResponse(res);
-        return [];
-      }
-
-      if (res.ok) {
-        const data = await res.json();
-        const list = data?.documentos || data?.documents || (Array.isArray(data) ? data : []);
-        if (Array.isArray(list) && list.length > 0) {
-          return list as LibraryIndexItem[];
-        }
-      }
-    } catch {
-      // Ignorar e intentar siguiente
+      console.warn(`[getLibraryIndex] Falló ${targetUrl}:`, err);
     }
   }
 
@@ -259,45 +312,23 @@ export type ReaderDocumentResponse = {
 };
 
 export async function getReaderDocument(documentId: string | number): Promise<ReaderDocumentResponse> {
-  const customUrl = typeof window !== "undefined" ? window.localStorage.getItem("jarbees_backend_url") : null;
-  const lanHost = typeof window !== "undefined" && window.location.hostname !== "localhost" && !window.location.hostname.includes("ngrok") ? `http://${window.location.hostname}:4000` : null;
+  const baseUrl = getBaseUrl();
+  const targetUrl = `${baseUrl}/api/reader/${encodeURIComponent(documentId)}`;
+  const headers = buildBackendHeaders({ accept: true, targetUrl });
+  const res = await fetch(targetUrl, {
+    method: "GET",
+    headers,
+  });
 
-  const urlsToTry = Array.from(
-    new Set(
-      [
-        customUrl,
-        getBaseUrl(),
-        lanHost,
-        "http://localhost:4000",
-        "http://127.0.0.1:4000",
-      ]
-        .filter((u): u is string => Boolean(u && u.trim().length > 0))
-        .map((u) => u.trim().replace(/\/+$/, ""))
-    )
-  );
+  if (res.status === 401) {
+    handleUnauthorizedResponse(res);
+    throw new Error("Sesión de operador requerida (401) para abrir el documento.");
+  }
 
-  for (const cleanUrl of urlsToTry) {
-    try {
-      const headers = buildBackendHeaders({ accept: true, targetUrl: cleanUrl });
-      const res = await fetch(`${cleanUrl}/api/reader/${encodeURIComponent(documentId)}`, {
-        method: "GET",
-        headers,
-      });
-
-      if (res.status === 401) {
-        handleUnauthorizedResponse(res);
-        throw new Error("Sesión de operador requerida (401) para abrir el documento.");
-      }
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.blocks && Array.isArray(data.blocks) && data.blocks.length > 0) {
-          return data as ReaderDocumentResponse;
-        }
-      }
-    } catch (err) {
-      if (err instanceof Error && err.message.includes("401")) throw err;
-      // Probar siguiente
+  if (res.ok) {
+    const data = await res.json();
+    if (data && data.blocks && Array.isArray(data.blocks) && data.blocks.length > 0) {
+      return data as ReaderDocumentResponse;
     }
   }
 
@@ -323,72 +354,51 @@ export async function sendVoiceChat(
     ? "wav"
     : "webm";
   form.append("audio", audioBlob, `voice_message.${ext}`);
-  if (options?.sessionId) form.append("sessionId", options.sessionId);
+  const sessionId = options?.sessionId || "default";
+  form.append("sessionId", sessionId);
   if (options?.questionHint) form.append("question", options.questionHint);
 
-  const customUrl = typeof window !== "undefined" ? window.localStorage.getItem("jarbees_backend_url") : null;
-  const urlsToTry = Array.from(
-    new Set(
-      [
-        customUrl,
-        getBaseUrl(),
-        "http://localhost:4000",
-        "http://127.0.0.1:4000",
-      ]
-        .filter((u): u is string => Boolean(u && u.trim().length > 0))
-        .map((u) => u.trim().replace(/\/+$/, ""))
-    )
-  );
+  const baseUrl = getBaseUrl();
+  const endpoint = `${baseUrl}/api/jarbees/voice/chat`;
+  const headers: Record<string, string> = {
+    ...buildHeaders(false, endpoint),
+    "x-session-id": sessionId,
+    "x-user-id": getStoredOperatorId() || "operator",
+  };
 
-  let lastError: Error | null = null;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    body: form,
+  });
 
-  for (const cleanUrl of urlsToTry) {
-    const headers = buildHeaders(false, cleanUrl);
-    const endpoint = `${cleanUrl}/api/jarbees/voice/chat`;
-
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: form,
-      });
-
-      if (res.status === 401) {
-        handleUnauthorizedResponse(res);
-        throw new Error("Sesión de operador requerida (401) para voz.");
-      }
-
-      if (res.ok) {
-        const data = await res.json();
-        return {
-          transcription:
-            data?.transcription ||
-            data?.transcript ||
-            data?.pregunta ||
-            data?.text ||
-            "Mensaje de voz",
-          answer:
-            data?.answer ||
-            data?.response ||
-            data?.reply ||
-            data?.respuesta ||
-            "",
-          audioUrl: data?.audioUrl,
-          durationSeconds: data?.durationSeconds,
-        };
-      }
-    } catch (err) {
-      if (err instanceof Error && err.message.includes("401")) throw err;
-      lastError = err as Error;
-    }
+  if (res.status === 401) {
+    handleUnauthorizedResponse(res);
+    throw new Error("Sesión de operador requerida (401) para voz.");
   }
 
-  throw (
-    lastError ||
-    new Error(
-      "No se pudo conectar con el endpoint de voz del backend. Verificá que el backend esté activo."
-    )
-  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`Error en endpoint de voz (${res.status}): ${text}`);
+  }
+
+  const data = await res.json();
+  return {
+    transcription:
+      data?.transcription ||
+      data?.transcript ||
+      data?.pregunta ||
+      data?.text ||
+      "Mensaje de voz",
+    answer:
+      data?.answer ||
+      data?.response ||
+      data?.reply ||
+      data?.respuesta ||
+      "",
+    audioUrl: data?.audioUrl,
+    durationSeconds: data?.durationSeconds,
+  };
 }
 
 export function connectGoogle(): void {
@@ -396,6 +406,17 @@ export function connectGoogle(): void {
   window.location.assign(`${getBaseUrl()}/api/jarbees/google/login`);
 }
 
-const jarbeesApi = { ingestUrl, sendFeedback, createPlanner, connectGoogle, getLibraryIndex, getReaderDocument, sendVoiceChat };
+const jarbeesApi = {
+  ingestUrl,
+  sendFeedback,
+  createPlanner,
+  connectGoogle,
+  getLibraryIndex,
+  getReaderDocument,
+  sendVoiceChat,
+  ocrDocument,
+  translatePdf,
+  getTranslationJobStatus,
+};
 
 export default jarbeesApi;

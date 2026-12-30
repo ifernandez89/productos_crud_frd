@@ -1,11 +1,11 @@
 "use client";
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Send, Plus, Mic, Image as ImageIcon, FileText, X, BookOpen, Music, Check } from "lucide-react";
 import { useVoiceRecorder } from "./useVoiceRecorder";
 
 export type AttachedFile = {
   file: File;
-  type: "image" | "pdf" | "audio";
+  type: "image" | "pdf";
   previewUrl?: string; // para imágenes
 };
 
@@ -20,6 +20,8 @@ interface ChatInputSimpleProps {
   errorMessage?: string;
   placeholder?: string;
   suggestedPrompt?: string;
+  // Selector sutil de modo/especialista embebido en el composer
+  modeSelector?: React.ReactNode;
   // archivo adjunto
   attachedFile?: AttachedFile | null;
   onFileAttach?: (file: AttachedFile | null) => void;
@@ -58,6 +60,7 @@ export function ChatInputSimple({
   errorMessage,
   placeholder,
   suggestedPrompt,
+  modeSelector,
   attachedFile,
   onFileAttach,
   suggestions = [],
@@ -66,7 +69,6 @@ export function ChatInputSimple({
   const [showTools, setShowTools] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
-  const audioInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [dropdownOpen, setDropdownOpen] = useState(true);
@@ -167,14 +169,6 @@ export function ChatInputSimple({
     e.target.value = "";
   };
 
-  const handleAudioSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !onFileAttach) return;
-    onFileAttach({ file, type: "audio" });
-    setShowTools(false);
-    e.target.value = "";
-  };
-
   // Manejo de micrófono (prioriza MediaRecorder nativo si existe onVoiceRecorded)
   const handleMicClick = async () => {
     if (onVoiceRecorded) {
@@ -217,27 +211,22 @@ export function ChatInputSimple({
 
         {/* Tools menu */}
         {showTools && (
-          <div className="mb-3 flex flex-wrap gap-2 rounded-xl border border-white/[0.10] bg-[#1a1a1a] p-2.5 shadow-xl">
+          <div className="mb-2.5 flex flex-wrap gap-2 rounded-xl border border-white/[0.10] bg-[#1a1a1a] p-2 shadow-xl">
             <button
+              type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#222222] px-3 py-2 text-sm text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#2c2c2c] hover:text-white"
+              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#222222] px-3 py-1.5 text-xs font-medium text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#2c2c2c] hover:text-white"
             >
               <ImageIcon className="h-4 w-4 text-[#429ce3]" />
-              Imagen
+              Imagen (Visión / OCR)
             </button>
             <button
+              type="button"
               onClick={() => pdfInputRef.current?.click()}
-              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#222222] px-3 py-2 text-sm text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#2c2c2c] hover:text-white"
+              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#222222] px-3 py-1.5 text-xs font-medium text-[#d4d4d4] transition hover:border-[#0078d7] hover:bg-[#2c2c2c] hover:text-white"
             >
               <FileText className="h-4 w-4 text-[#429ce3]" />
-              PDF
-            </button>
-            <button
-              onClick={() => audioInputRef.current?.click()}
-              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#222222] px-3 py-2 text-sm text-[#d4d4d4] transition hover:border-purple-500 hover:bg-[#2c2c2c] hover:text-white"
-            >
-              <Music className="h-4 w-4 text-purple-400" />
-              Audio / Sample
+              PDF (Biblioteca / OCR / Traducir)
             </button>
           </div>
         )}
@@ -248,10 +237,6 @@ export function ChatInputSimple({
             {attachedFile.type === "image" && attachedFile.previewUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={attachedFile.previewUrl} alt="preview" className="h-10 w-10 rounded-lg object-cover" />
-            ) : attachedFile.type === "audio" ? (
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-950/40 border border-purple-500/30">
-                <Music className="h-5 w-5 text-purple-400" />
-              </div>
             ) : (
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-950/40 border border-cyan-500/30">
                 <FileText className="h-5 w-5 text-[#429ce3]" />
@@ -260,14 +245,13 @@ export function ChatInputSimple({
             <div className="flex-1 min-w-0">
               <span className="block truncate text-xs font-medium text-[#d4d4d4]">{attachedFile.file.name}</span>
               <span className="block text-[10px] text-[#8e8e8e]">
-                {attachedFile.type === "audio"
-                  ? `Pista de audio (${(attachedFile.file.size / (1024 * 1024)).toFixed(2)} MB)`
-                  : attachedFile.type === "pdf"
+                {attachedFile.type === "pdf"
                   ? `Documento PDF (${(attachedFile.file.size / (1024 * 1024)).toFixed(2)} MB)`
                   : "Imagen adjunta"}
               </span>
             </div>
             <button
+              type="button"
               onClick={() => onFileAttach?.(null)}
               className="rounded-full p-1.5 text-[#737373] hover:text-red-400 hover:bg-white/[0.05] transition"
               title="Quitar archivo"
@@ -300,162 +284,162 @@ export function ChatInputSimple({
         {voiceRecorder.error && (
           <div className="mb-2 flex items-center justify-between rounded-lg border border-red-500/30 bg-red-950/20 px-3 py-1.5 text-xs text-red-300">
             <span>{voiceRecorder.error}</span>
-            <button onClick={voiceRecorder.cancelRecording} className="text-red-400 hover:text-white">
+            <button type="button" onClick={voiceRecorder.cancelRecording} className="text-red-400 hover:text-white">
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
 
-        {/* Input bar */}
-        <div className="flex items-end gap-2">
-          {/* Plus button */}
-          {!voiceRecorder.isRecording && (
-            <button
-              onClick={() => setShowTools(!showTools)}
-              className={`flex-shrink-0 rounded-full p-2.5 transition ${
-                showTools
-                  ? "bg-[#0078d7]/20 text-[#429ce3]"
-                  : "text-[#9e9e9e] hover:bg-[#222222] hover:text-white"
-              }`}
-              title="Adjuntar archivo o audio"
-            >
-              <Plus className={`h-5 w-5 transition-transform ${showTools ? "rotate-45" : ""}`} />
-            </button>
-          )}
-
-          {/* Conditional: Voice Recording Active vs Standard Textarea */}
-          {voiceRecorder.isRecording ? (
-            <div className="flex flex-1 items-center justify-between rounded-xl border border-red-500/30 bg-red-950/20 px-3.5 py-2 text-sm shadow-inner animate-pulse-subtle">
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-3 w-3">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
-                </span>
-                <span className="font-mono text-xs font-semibold text-red-300">
-                  {formatSeconds(voiceRecorder.recordingDuration)}
-                </span>
-                {/* Visualizador de ondas sonoras en tiempo real */}
-                <div className="flex items-center gap-1 h-5 px-1">
-                  {voiceRecorder.audioLevels.map((lvl, idx) => (
-                    <span
-                      key={`wave-bar-${idx}`}
-                      className="w-1 rounded-full bg-red-400 transition-all duration-75"
-                      style={{
-                        height: `${Math.max(4, Math.min(20, Math.round(lvl * 20)))}px`,
-                      }}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-zinc-400 hidden sm:inline">Grabando voz para JarBees...</span>
+        {/* Unified Composer */}
+        {voiceRecorder.isRecording ? (
+          <div className="flex items-center justify-between rounded-2xl border border-red-500/30 bg-red-950/20 px-3.5 py-2.5 text-sm shadow-inner animate-pulse-subtle">
+            <div className="flex items-center gap-3">
+              <span className="relative flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+              </span>
+              <span className="font-mono text-xs font-semibold text-red-300">
+                {formatSeconds(voiceRecorder.recordingDuration)}
+              </span>
+              {/* Visualizador de ondas sonoras en tiempo real */}
+              <div className="flex items-center gap-1 h-5 px-1">
+                {voiceRecorder.audioLevels.map((lvl, idx) => (
+                  <span
+                    key={`wave-bar-${idx}`}
+                    className="w-1 rounded-full bg-red-400 transition-all duration-75"
+                    style={{
+                      height: `${Math.max(4, Math.min(20, Math.round(lvl * 20)))}px`,
+                    }}
+                  />
+                ))}
               </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleCancelVoice}
-                  className="rounded-lg p-1.5 text-zinc-400 hover:text-red-400 hover:bg-white/[0.06] transition"
-                  title="Descartar grabación"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleFinishVoice}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 transition shadow-sm"
-                  title="Finalizar y enviar audio"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Enviar</span>
-                </button>
-              </div>
+              <span className="text-xs text-zinc-400 hidden sm:inline">Grabando voz para JarBees...</span>
             </div>
-          ) : (
-            <div className="relative flex-1">
-              <textarea
-                ref={textareaRef}
-                value={value}
-                onChange={handleTextChange}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                  attachedFile
-                    ? attachedFile.type === "audio"
-                      ? "¿Qué deseas analizar o procesar de este audio?..."
-                      : "Agregá una pregunta (opcional)..."
-                    : placeholder || "Escribe un mensaje o presiona el micrófono..."
-                }
-                disabled={isTyping}
-                rows={1}
-                maxLength={maxLength}
-                className="w-full resize-none rounded-xl border border-white/[0.10] bg-[#181818] px-4 py-2.5 pr-12 text-sm text-white placeholder-[#737373] focus:border-[#0078d7] focus:outline-none focus:ring-1 focus:ring-[#0078d7] disabled:opacity-50 transition"
-                style={{ maxHeight: "200px", minHeight: "42px" }}
-              />
 
-              {showDropdown && (
-                <div className="absolute bottom-full left-0 z-50 mb-2 w-full max-h-60 overflow-y-auto rounded-xl border border-white/[0.10] bg-[#181818] shadow-2xl p-1">
-                  {filteredSuggestions.slice(0, 8).map((suggestion, idx) => (
-                    <button
-                      key={`suggestion-${suggestion.titulo}-${idx}`}
-                      type="button"
-                      onClick={() => selectSuggestion(suggestion.titulo)}
-                      onMouseEnter={() => setHighlightedIndex(idx)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
-                        idx === highlightedIndex
-                          ? "bg-[#0078d7]/20 text-white"
-                          : "text-[#d4d4d4] hover:bg-[#252525]"
-                      }`}
-                    >
-                      {suggestion.iconType === "audio" ? (
-                        <Music className="h-4 w-4 flex-shrink-0 text-purple-400" />
-                      ) : suggestion.iconType === "command" ? (
-                        <span className="text-sm">⚡</span>
-                      ) : (
-                        <BookOpen className="h-4 w-4 flex-shrink-0 text-[#0078d7]" />
-                      )}
-                      <div className="flex flex-col text-left truncate flex-1">
-                        <span className="truncate font-medium text-white">{suggestion.titulo}</span>
-                        {suggestion.autor && (
-                          <span className="truncate text-[11px] text-[#9e9e9e] mt-0.5">{suggestion.autor}</span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleCancelVoice}
+                className="rounded-lg p-1.5 text-zinc-400 hover:text-red-400 hover:bg-white/[0.06] transition"
+                title="Descartar grabación"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleFinishVoice}
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 transition shadow-sm"
+                title="Finalizar y enviar audio"
+              >
+                <Check className="h-3.5 w-3.5" />
+                <span>Enviar</span>
+              </button>
             </div>
-          )}
-
-          {errorMessage && (
-            <p className="mt-2 text-xs text-red-400">{errorMessage}</p>
-          )}
-
-          {/* Voice button (solo si no estamos en barra de grabación) */}
-          {!voiceRecorder.isRecording && (
-            <button
-              onClick={handleMicClick}
+          </div>
+        ) : (
+          <div className="relative rounded-2xl border border-white/[0.10] bg-[#181818] transition focus-within:border-[#0078d7] focus-within:ring-1 focus-within:ring-[#0078d7]/60">
+            <textarea
+              ref={textareaRef}
+              value={value}
+              onChange={handleTextChange}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                attachedFile
+                  ? "Agregá una pregunta (opcional)..."
+                  : placeholder || "Escribe un mensaje o presiona el micrófono..."
+              }
               disabled={isTyping}
-              className={`flex-shrink-0 rounded-full p-2.5 transition ${
-                isListening
-                  ? "animate-pulse bg-red-500/20 text-red-400"
-                  : "text-[#9e9e9e] hover:bg-[#222222] hover:text-white disabled:opacity-50"
-              }`}
-              title={isListening ? "Detener dictado" : "Hablar con JarBees (Micrófono)"}
-            >
-              <Mic className="h-5 w-5" />
-            </button>
-          )}
+              rows={1}
+              maxLength={maxLength}
+              className="w-full resize-none bg-transparent px-4 pt-3 pb-2 text-sm text-white placeholder-[#737373] focus:outline-none disabled:opacity-50"
+              style={{ maxHeight: "200px", minHeight: "42px" }}
+            />
 
-          {/* Send button */}
-          {!voiceRecorder.isRecording && (
-            <button
-              onClick={onSubmit}
-              disabled={!canSend}
-              className="flex-shrink-0 rounded-full bg-[#0078d7] p-2.5 text-white transition hover:bg-[#106ebe] disabled:opacity-40 disabled:hover:bg-[#0078d7] shadow-sm"
-              title="Enviar mensaje"
-            >
-              <Send className="h-5 w-5" />
-            </button>
-          )}
-        </div>
+            {showDropdown && (
+              <div className="absolute bottom-full left-0 z-50 mb-2 w-full max-h-60 overflow-y-auto rounded-xl border border-white/[0.10] bg-[#181818] shadow-2xl p-1">
+                {filteredSuggestions.slice(0, 8).map((suggestion, idx) => (
+                  <button
+                    key={`suggestion-${suggestion.titulo}-${idx}`}
+                    type="button"
+                    onClick={() => selectSuggestion(suggestion.titulo)}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
+                      idx === highlightedIndex
+                        ? "bg-[#0078d7]/20 text-white"
+                        : "text-[#d4d4d4] hover:bg-[#252525]"
+                    }`}
+                  >
+                    {suggestion.iconType === "audio" ? (
+                      <Music className="h-4 w-4 flex-shrink-0 text-purple-400" />
+                    ) : suggestion.iconType === "command" ? (
+                      <span className="text-sm">⚡</span>
+                    ) : (
+                      <BookOpen className="h-4 w-4 flex-shrink-0 text-[#0078d7]" />
+                    )}
+                    <div className="flex flex-col text-left truncate flex-1">
+                      <span className="truncate font-medium text-white">{suggestion.titulo}</span>
+                      {suggestion.autor && (
+                        <span className="truncate text-[11px] text-[#9e9e9e] mt-0.5">{suggestion.autor}</span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Slim composer toolbar */}
+            <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowTools(!showTools)}
+                  className={`flex-shrink-0 rounded-full p-1.5 transition ${
+                    showTools
+                      ? "bg-[#0078d7]/20 text-[#429ce3]"
+                      : "text-[#9e9e9e] hover:bg-white/[0.08] hover:text-white"
+                  }`}
+                  title="Adjuntar imagen o PDF"
+                  aria-label="Adjuntar archivo"
+                >
+                  <Plus className={`h-4 w-4 transition-transform ${showTools ? "rotate-45" : ""}`} />
+                </button>
+                {modeSelector}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleMicClick}
+                  disabled={isTyping}
+                  className={`flex-shrink-0 rounded-full p-2 transition ${
+                    isListening
+                      ? "animate-pulse bg-red-500/20 text-red-400"
+                      : "text-[#9e9e9e] hover:bg-white/[0.08] hover:text-white disabled:opacity-50"
+                  }`}
+                  title={isListening ? "Detener dictado" : "Hablar con JarBees (Micrófono)"}
+                  aria-label={isListening ? "Detener dictado" : "Grabar audio"}
+                >
+                  <Mic className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onSubmit}
+                  disabled={!canSend}
+                  className="flex-shrink-0 rounded-full bg-[#0078d7] p-2 text-white transition hover:bg-[#106ebe] disabled:opacity-40 disabled:hover:bg-[#0078d7] shadow-sm"
+                  title="Enviar mensaje"
+                  aria-label="Enviar mensaje"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {errorMessage && (
+          <p className="mt-1.5 text-xs text-red-400">{errorMessage}</p>
+        )}
 
         {/* Hidden file inputs */}
         <input
@@ -471,13 +455,6 @@ export function ChatInputSimple({
           accept="application/pdf"
           className="hidden"
           onChange={handlePdfSelect}
-        />
-        <input
-          ref={audioInputRef}
-          type="file"
-          accept="audio/*,.mp3,.wav,.ogg,.flac,.aiff,.m4a"
-          className="hidden"
-          onChange={handleAudioSelect}
         />
       </div>
     </div>

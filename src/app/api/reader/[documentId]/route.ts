@@ -27,7 +27,7 @@ export async function GET(
       const res = await fetch(`${backendUrl}/api/reader/${encodeURIComponent(documentId)}`, {
         headers: {
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "69420",
+          ...(backendUrl.includes("ngrok") ? { "ngrok-skip-browser-warning": "69420" } : {}),
           ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {}),
         },
       });

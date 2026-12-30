@@ -30,7 +30,10 @@ import {
 } from "../../app/services/preguntas.api";
 import {
   analyzeImage,
+  createPlanner,
   ingestPdf,
+  ocrDocument,
+  translatePdf,
   getLibraryIndex,
   sendVoiceChat,
   type LibraryIndexItem,
@@ -47,6 +50,7 @@ interface Message {
   responseTime?: number;
   isError?: boolean;
   mode?: string;
+  model?: string;
   devMission?: DevMissionChatSummary;
 }
 
@@ -531,7 +535,7 @@ export default function ChatInterfaceSimple() {
         id: (Date.now() + 1).toString(),
         role: "system",
         content:
-          "⚠️ El servicio de voz del backend no respondió. Verificá que el backend tenga activo el endpoint /jarbees/voice/chat o usá dictado de texto.",
+          "⚠️ El servicio de voz del backend no respondió. Verificá que el backend tenga activo el endpoint /api/jarbees/voice/chat o usá dictado de texto.",
         timestamp: new Date(),
         isError: true,
       });
@@ -566,8 +570,8 @@ export default function ChatInterfaceSimple() {
 
     const userContent = attachedFile
       ? trimmedInput
-        ? `[${attachedFile.type === "image" ? "Imagen" : attachedFile.type === "audio" ? "Audio/Sample" : "PDF"}: ${attachedFile.file.name}] ${trimmedInput}`
-        : `[${attachedFile.type === "image" ? "Imagen" : attachedFile.type === "audio" ? "Audio/Sample" : "PDF"}: ${attachedFile.file.name}]`
+        ? `[${attachedFile.type === "image" ? "Imagen" : "PDF"}: ${attachedFile.file.name}] ${trimmedInput}`
+        : `[${attachedFile.type === "image" ? "Imagen" : "PDF"}: ${attachedFile.file.name}]`
       : trimmedInput;
 
     addMessage({
@@ -592,6 +596,8 @@ export default function ChatInterfaceSimple() {
     try {
       let answer: string;
       let responseTime: number;
+      let resolvedMode: string = selectedMode;
+      let resolvedModel: string | undefined;
       let devMission: DevMissionChatSummary | undefined;
 
       if (currentFile?.type === "image") {
@@ -603,36 +609,88 @@ export default function ChatInterfaceSimple() {
         });
         responseTime = result.latencyMs ?? performance.now() - startTime;
         answer = result.answer;
+        resolvedMode = visionMode;
+        resolvedModel = result.model;
 
       } else if (currentFile?.type === "pdf") {
-        const result = await ingestPdf(currentFile.file, {
-          title: currentFile.file.name.replace(/\.pdf$/i, ""),
-          question: trimmedInput || undefined,
-          sessionId,
-        });
-        responseTime = performance.now() - startTime;
-        answer = result.answer
-          ? result.answer
-          : `✅ PDF "${result.title}" guardado en tu biblioteca. Se procesaron ${result.chunks} fragmentos y ya está disponible para consultas.`;
+        const cleanTitle = currentFile.file.name.replace(/\.pdf$/i, "");
 
-      } else if (currentFile?.type === "audio") {
-        const audioPrompt = trimmedInput
-          ? `[Pista de audio: ${currentFile.file.name}] ${trimmedInput}`
-          : `Analiza esta pista de audio o sample musical "${currentFile.file.name}". Proporciona detalles útiles como BPM estimado, escala/tono, sugerencias de ecualización o integración en Studio One / FL Studio.`;
-        const result = await hacerPregunta(audioPrompt, "ollama", {
-          autoGeolocation: true,
-          mode: selectedMode === "audio" ? "audio" : selectedMode,
-        });
-        responseTime = performance.now() - startTime;
-        answer = result.answer;
+        if (selectedMode === "traductor") {
+          const result = await translatePdf(currentFile.file, {
+            customTitle: cleanTitle,
+          });
+          responseTime = performance.now() - startTime;
+          resolvedMode = "traductor";
+          answer =
+            result.message ||
+            `🌐 Traducción iniciada para **"${result.title || cleanTitle}"**${
+              result.jobId ? ` (Job \`${result.jobId}\`)` : ""
+            }. Al finalizar aparecerá disponible en tu **Lector** (\`/reader\`).`;
+        } else if (selectedMode === "ocr" && !trimmedInput) {
+          const result = await ocrDocument(currentFile.file);
+          responseTime = result.latencyMs ?? performance.now() - startTime;
+          resolvedMode = "ocr";
+          resolvedModel = result.model;
+          answer =
+            result.text ||
+            result.extractedText ||
+            result.answer ||
+            "OCR completado sin texto extraído.";
+        } else {
+          const result = await ingestPdf(currentFile.file, {
+            title: cleanTitle,
+            question: trimmedInput || undefined,
+            sessionId,
+          });
+          responseTime = performance.now() - startTime;
+          answer = result.answer
+            ? result.answer
+            : `✅ PDF "${result.title}" guardado en tu biblioteca. Se procesaron ${result.chunks} fragmentos y ya está disponible para consultas.`;
+        }
+
+      } else if (selectedMode === "planner") {
+        try {
+          const planRes = await createPlanner(trimmedInput, sessionId);
+          responseTime = performance.now() - startTime;
+          resolvedMode = "planner";
+          const steps = planRes.plan?.steps ?? [];
+          if (steps.length > 0) {
+            const stepsMarkdown = steps
+              .map((s) => `${s.stepNumber}. ${s.description}`)
+              .join("\n");
+            answer = `### 🧠 Plan: ${planRes.plan.objective}\n\n${stepsMarkdown}`;
+          } else {
+            const fallback = await hacerPregunta(trimmedInput, undefined, {
+              autoGeolocation: true,
+              mode: "planner",
+            });
+            responseTime = performance.now() - startTime;
+            answer = fallback.answer;
+            resolvedModel = fallback.model;
+          }
+        } catch (plannerErr) {
+          if (plannerErr instanceof Error && plannerErr.message.includes("401")) {
+            throw plannerErr;
+          }
+          const fallback = await hacerPregunta(trimmedInput, undefined, {
+            autoGeolocation: true,
+            mode: "planner",
+          });
+          responseTime = performance.now() - startTime;
+          answer = fallback.answer;
+          resolvedMode = fallback.mode ?? "planner";
+          resolvedModel = fallback.model;
+        }
 
       } else {
-        const result = await hacerPregunta(trimmedInput, "ollama", {
+        const result = await hacerPregunta(trimmedInput, undefined, {
           autoGeolocation: true,
           mode: selectedMode,
         });
         responseTime = performance.now() - startTime;
         answer = result.answer;
+        resolvedMode = result.mode ?? selectedMode;
+        resolvedModel = result.model;
         devMission = result.devMission;
       }
 
@@ -643,7 +701,8 @@ export default function ChatInterfaceSimple() {
         content: "",
         timestamp: new Date(),
         responseTime,
-        mode: selectedMode,
+        mode: resolvedMode,
+        model: resolvedModel,
         devMission,
       });
 
@@ -807,14 +866,6 @@ export default function ChatInterfaceSimple() {
         </div>
       </header>
 
-      {/* Selector de Especialistas y Disciplinas */}
-      <DisciplineSelector
-        disciplines={disciplines}
-        selectedMode={selectedMode}
-        onSelectMode={handleSelectDiscipline}
-        isLoading={isTyping}
-      />
-
       {/* Messages */}
       <div className="flex-1 overflow-y-auto">
         {messages.length === 0 && !isTyping && (
@@ -831,7 +882,7 @@ export default function ChatInterfaceSimple() {
               </div>
 
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                Especialista: {activeDiscipline.name}
+                {selectedMode === "auto" ? "JarBees" : activeDiscipline.name}
               </h2>
               <p className="mt-1.5 text-xs text-[#9e9e9e] max-w-sm leading-relaxed">
                 {activeDiscipline.description}
@@ -883,23 +934,6 @@ export default function ChatInterfaceSimple() {
                   </button>
                 </div>
               )}
-
-              {/* Quick Discipline Shortcuts */}
-              <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-                {disciplines.slice(0, 5).map((d) => (
-                  <button
-                    key={`shortcut-${d.id}`}
-                    onClick={() => handleSelectDiscipline(d)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] transition ${
-                      selectedMode === d.id
-                        ? "bg-[#0078d7]/20 text-white border border-[#0078d7] font-medium"
-                        : "bg-[#181818] text-[#9e9e9e] border border-white/[0.08] hover:text-white hover:bg-[#252525]"
-                    }`}
-                  >
-                    {d.icon} {d.name}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         )}
@@ -913,6 +947,7 @@ export default function ChatInterfaceSimple() {
             responseTime={msg.responseTime}
             isError={msg.isError}
             mode={msg.mode}
+            model={msg.model}
             devMission={msg.devMission}
             onDevMissionUpdated={(updated) => {
               setMessages((prev) =>
@@ -961,6 +996,15 @@ export default function ChatInterfaceSimple() {
         errorMessage={inputError ?? undefined}
         placeholder={activeDiscipline.suggestedPrompt || "Escribe un mensaje..."}
         suggestedPrompt={activeDiscipline.suggestedPrompt}
+        modeSelector={
+          <DisciplineSelector
+            disciplines={disciplines}
+            selectedMode={selectedMode}
+            onSelectMode={handleSelectDiscipline}
+            isLoading={isTyping}
+            placement="top"
+          />
+        }
         attachedFile={attachedFile}
         onFileAttach={setAttachedFile}
         suggestions={librarySuggestions}

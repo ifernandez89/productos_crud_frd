@@ -39,14 +39,36 @@ export interface Discipline {
   tags?: string[];
 }
 
+export const SUPPORTED_CHAT_DISCIPLINE_IDS = new Set([
+  "auto",
+  "chatbot",
+  "coder",
+  "traductor",
+  "ocr",
+  "rag",
+  "planner",
+  "tools",
+]);
+
+const DISCIPLINE_ORDER = [
+  "auto",
+  "chatbot",
+  "coder",
+  "traductor",
+  "ocr",
+  "rag",
+  "planner",
+  "tools",
+];
+
 export const DEFAULT_DISCIPLINES: Discipline[] = [
   {
     id: "auto",
-    name: "Automático",
+    name: "Automático (Router)",
     icon: "🧭",
     category: "Enrutador",
-    model: "qwen3:8b (Router)",
-    description: "Enrutamiento inteligente automático según la intención del prompt.",
+    model: "qwen3:8b",
+    description: "Detecta y enruta automáticamente la consulta al especialista adecuado.",
     suggestedPrompt: "Escribe un mensaje o haz cualquier pregunta...",
     tags: ["auto", "router", "inteligente"],
   },
@@ -56,16 +78,16 @@ export const DEFAULT_DISCIPLINES: Discipline[] = [
     icon: "💬",
     category: "Conversación",
     model: "qwen3:8b",
-    description: "Conversación fluida, razonamiento cotidiano y asistencia general libre de restricciones.",
+    description: "Conversación fluida, razonamiento cotidiano y asistencia general.",
     suggestedPrompt: "Hola, ¿en qué me puedes ayudar hoy?",
     tags: ["chat", "asistente", "general"],
   },
   {
     id: "coder",
-    name: "Código & Dev",
+    name: "Código & Desarrollo",
     icon: "💻",
     category: "Programación",
-    model: "qwen2.5-coder:7b",
+    model: "bonsai25",
     description: "Programación, debugging, refactorización y arquitectura en TypeScript/Python/SQL.",
     suggestedPrompt: "Escribe una función en TypeScript para...",
     tags: ["code", "dev", "typescript", "python"],
@@ -74,57 +96,27 @@ export const DEFAULT_DISCIPLINES: Discipline[] = [
     id: "traductor",
     name: "Traductor",
     icon: "🌐",
-    category: "Idiomas",
-    model: "RogerBen/hy-mt1.5-1.8b:latest",
-    description: "Traducción directa y rápida de textos, párrafos o subtítulos.",
-    suggestedPrompt: "Traduce el siguiente texto al inglés...",
-    tags: ["traduccion", "idiomas", "translate"],
-  },
-  {
-    id: "reader",
-    name: "Lector & Audio",
-    icon: "🎙️",
-    category: "Audio & TTS",
-    model: "sematre/orpheus:it_es-3b",
-    description: "Lectura de libros y PDFs optimizada para síntesis de voz (TTS).",
-    suggestedPrompt: "Lee este extracto con tono pausado y claro...",
-    tags: ["audio", "reader", "tts", "voz"],
-  },
-  {
-    id: "audio",
-    name: "Audio & Samples",
-    icon: "🎚️",
-    category: "Sonido & Estudio",
-    model: "Audio DSP & IA",
-    description: "Análisis de samples musicales (BPM, tono), exportación MP3 y masterización sonora.",
-    suggestedPrompt: "¿Podrías analizar este sample de audio y decirme su BPM y escala/tono?",
-    tags: ["audio", "samples", "bpm", "flstudio", "studioone", "mp3"],
+    category: "Traducción",
+    model: "qwen3:8b",
+    description: "Traducción directa de textos o PDFs adjuntos al español.",
+    suggestedPrompt: "Traduce el siguiente texto al español manteniendo el tono técnico...",
+    tags: ["traduccion", "idiomas", "translate", "pdf"],
   },
   {
     id: "ocr",
-    name: "PDF / OCR",
+    name: "PDF & Documentos (OCR)",
     icon: "📄",
     category: "Documentos",
-    model: "yemifo/qwen25-vl-3b-q4km:latest",
-    description: "Extracción de texto, escaneo y estructuración de documentos.",
-    suggestedPrompt: "Extrae el texto y estructura las secciones de este documento...",
+    model: "bonsai25",
+    description: "Extracción de texto (OCR), análisis visual de imágenes y documentos.",
+    suggestedPrompt: "Extrae el texto y resume el documento adjunto...",
     tags: ["ocr", "pdf", "escaneo", "texto"],
   },
   {
-    id: "video",
-    name: "Video Analysis",
-    icon: "🎬",
-    category: "Multimedia",
-    model: "yemifo/qwen25-vl-3b-q4km:latest",
-    description: "Análisis de frames, descripción visual y multimedia.",
-    suggestedPrompt: "Analiza la escena del video y resume las acciones...",
-    tags: ["video", "visual", "multimedia"],
-  },
-  {
     id: "rag",
-    name: "Búsqueda RAG",
+    name: "Búsqueda RAG & Memoria",
     icon: "🔎",
-    category: "Búsqueda & RAG",
+    category: "Conocimiento",
     model: "bge-m3:latest",
     description: "Recuperación vectorial sobre documentos y memoria permanente.",
     suggestedPrompt: "Busca en la biblioteca de documentos información sobre...",
@@ -132,11 +124,11 @@ export const DEFAULT_DISCIPLINES: Discipline[] = [
   },
   {
     id: "planner",
-    name: "Planner",
+    name: "JarBees Planner",
     icon: "🧠",
     category: "Planificación",
-    model: "Execution Engine",
-    description: "Planificación y orquestación multi-paso de tareas complejas.",
+    model: "JarBees Execution Engine",
+    description: "Descomposición multi-paso de objetivos complejos vía /api/jarbees/planner.",
     suggestedPrompt: "Crea un plan paso a paso para desarrollar...",
     tags: ["plan", "planner", "orquestacion"],
   },
@@ -144,11 +136,11 @@ export const DEFAULT_DISCIPLINES: Discipline[] = [
     id: "tools",
     name: "Herramientas",
     icon: "🛠️",
-    category: "Acciones & Tools",
-    model: "Tool Engine",
-    description: "Acciones del sistema (Google Calendar, Tasks, Gmail, Clima, Web).",
-    suggestedPrompt: "¿Qué eventos tengo agendados para hoy en el calendario?",
-    tags: ["tools", "calendar", "gmail", "clima"],
+    category: "Acciones",
+    model: "Tool Execution Engine",
+    description: "Clima, búsqueda web, astronomía, calendario maya/hebreo y telemetría.",
+    suggestedPrompt: "¿Cómo está el clima hoy?",
+    tags: ["tools", "clima", "web", "astronomia"],
   },
 ];
 
@@ -242,12 +234,14 @@ export const getLastAssistantMessage = (): string | null => {
 
 export const getStoredDisciplineMode = (): string => {
   if (typeof window === "undefined") return "auto";
-  return window.localStorage.getItem(ACTIVE_DISCIPLINE_KEY) || "auto";
+  const stored = window.localStorage.getItem(ACTIVE_DISCIPLINE_KEY) || "auto";
+  return SUPPORTED_CHAT_DISCIPLINE_IDS.has(stored) ? stored : "auto";
 };
 
 export const storeDisciplineMode = (mode: string) => {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACTIVE_DISCIPLINE_KEY, mode);
+  const safeMode = SUPPORTED_CHAT_DISCIPLINE_IDS.has(mode) ? mode : "auto";
+  window.localStorage.setItem(ACTIVE_DISCIPLINE_KEY, safeMode);
 };
 
 // ─── Geolocalización ─────────────────────────────────────────────────────────
@@ -330,16 +324,20 @@ export async function fetchDisciplines(): Promise<Discipline[]> {
         const data = await res.json();
         const list = data?.disciplines || (Array.isArray(data) ? data : []);
         if (Array.isArray(list) && list.length > 0) {
-          // Merge with defaults to ensure all required disciplines exist
+          // Merge with curated chat defaults and filter unsupported/redundant modes
           const map = new Map<string, Discipline>();
           DEFAULT_DISCIPLINES.forEach((d) => map.set(d.id, d));
           list.forEach((item: Discipline) => {
-            if (item && item.id) {
-              const existing = map.get(item.id) || {};
-              map.set(item.id, { ...existing, ...item });
+            if (item && item.id && SUPPORTED_CHAT_DISCIPLINE_IDS.has(item.id)) {
+              const existing = map.get(item.id);
+              map.set(item.id, existing ? { ...existing, ...item } : item);
             }
           });
-          return Array.from(map.values());
+          return Array.from(map.values()).sort((a, b) => {
+            const idxA = DISCIPLINE_ORDER.indexOf(a.id);
+            const idxB = DISCIPLINE_ORDER.indexOf(b.id);
+            return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+          });
         }
       }
     } catch {
@@ -425,7 +423,7 @@ export async function resetSession(): Promise<string | null> {
 // ─── NIVEL 1/2/3: Enviar pregunta con modo de especialista ───────────────────
 export async function hacerPregunta(
   message: string,
-  provider: "ollama" | "openrouter" = "ollama",
+  provider?: "llamacpp" | "ollama" | "openrouter",
   options?: {
     mode?: string;
     latitude?: number;
@@ -457,9 +455,12 @@ export async function hacerPregunta(
       message,
       pregunta: message,
       sessionId,
-      provider,
       mode,
     };
+
+    if (provider) {
+      body.provider = provider;
+    }
 
     if (latitude !== undefined && longitude !== undefined) {
       body.latitude = latitude;
@@ -517,7 +518,12 @@ export async function hacerPregunta(
     const lastMessage = data.lastMessage ?? data.answer;
     storeLastAssistantMessage(lastMessage);
 
-    return { ...data, lastMessage, mode };
+    return {
+      ...data,
+      lastMessage,
+      mode: data.mode ?? mode,
+      model: data.model,
+    };
   } catch (error) {
     throw error instanceof Error ? error : new Error("Ocurrió un error desconocido.");
   }
